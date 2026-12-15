@@ -1,0 +1,103 @@
+{
+  "alpha_star": 0.025,
+  "model": {
+    "neutral_click_prob": 0.2,
+    "urgent_click_prob_alt": 0.3846153846153847,
+    "median_time_neutral": 15.0,
+    "median_time_urgent_alt": 10.0,
+    "lognormal_sigma": [
+      0.45,
+      0.5
+    ]
+  },
+  "results": [
+    {
+      "scenario": "null (no effect)",
+      "n_per_group": 20,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.0095,
+      "rejection_rate_time_H1a": 0.0215,
+      "coverage_newcombe_risk_difference": 0.9585,
+      "true_risk_difference": 0.0,
+      "true_hodges_lehmann_shift_sec": 0.011023156180598903
+    },
+    {
+      "scenario": "null (no effect)",
+      "n_per_group": 30,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.0125,
+      "rejection_rate_time_H1a": 0.025,
+      "coverage_newcombe_risk_difference": 0.958,
+      "true_risk_difference": 0.0,
+      "true_hodges_lehmann_shift_sec": 0.011023156180598903,
+      "coverage_hl_bootstrap": 0.9366666666666666,
+      "coverage_reps": 300
+    },
+    {
+      "scenario": "null (no effect)",
+      "n_per_group": 60,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.012,
+      "rejection_rate_time_H1a": 0.0265,
+      "coverage_newcombe_risk_difference": 0.952,
+      "true_risk_difference": 0.0,
+      "true_hodges_lehmann_shift_sec": 0.011023156180598903,
+      "coverage_hl_bootstrap": 0.9566666666666667,
+      "coverage_reps": 300
+    },
+    {
+      "scenario": "null (no effect)",
+      "n_per_group": 100,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.014,
+      "rejection_rate_time_H1a": 0.025,
+      "coverage_newcombe_risk_difference": 0.959,
+      "true_risk_difference": 0.0,
+      "true_hodges_lehmann_shift_sec": 0.011023156180598903
+    },
+    {
+      "scenario": "alternative (encoded effect)",
+      "n_per_group": 20,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.1565,
+      "rejection_rate_time_H1a": 0.731,
+      "coverage_newcombe_risk_difference": 0.9425,
+      "true_risk_difference": 0.18461538461538468,
+      "true_hodges_lehmann_shift_sec": -4.7422682252386785
+    },
+    {
+      "scenario": "alternative (encoded effect)",
+      "n_per_group": 30,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.2525,
+      "rejection_rate_time_H1a": 0.883,
+      "coverage_newcombe_risk_difference": 0.952,
+      "true_risk_difference": 0.18461538461538468,
+      "true_hodges_lehmann_shift_sec": -4.7422682252386785,
+      "coverage_hl_bootstrap": 0.9433333333333334,
+      "coverage_reps": 300
+    },
+    {
+      "scenario": "alternative (encoded effect)",
+      "n_per_group": 60,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.531,
+      "rejection_rate_time_H1a": 0.995,
+      "coverage_newcombe_risk_difference": 0.9465,
+      "true_risk_difference": 0.18461538461538468,
+      "true_hodges_lehmann_shift_sec": -4.7422682252386785,
+      "coverage_hl_bootstrap": 0.9566666666666667,
+      "coverage_reps": 300
+    },
+    {
+      "scenario": "alternative (encoded effect)",
+      "n_per_group": 100,
+      "reps": 2000,
+      "rejection_rate_click_H1b": 0.7905,
+      "rejection_rate_time_H1a": 1.0,
+      "coverage_newcombe_risk_difference": 0.9585,
+      "true_risk_difference": 0.18461538461538468,
+      "true_hodges_lehmann_shift_sec": -4.7422682252386785
+    }
+  ]
+}
