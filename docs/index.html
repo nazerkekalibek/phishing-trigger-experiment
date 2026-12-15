@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как люди читают сообщения в мессенджерах</title>
+<style>
+  :root { --blue:#2481cc; --bg:#e6ebee; --card:#fff; --text:#17212b; --muted:#6b7a88; --bubble:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:460px; margin:0 auto; min-height:100vh; padding:16px; }
+  .screen { display:none; } .screen.active { display:block; }
+  .card { background:var(--card); border-radius:14px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  h1 { font-size:20px; margin:0 0 12px; } h2 { font-size:17px; margin:16px 0 6px; }
+  p { margin:8px 0; } ul { padding-left:20px; margin:8px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+  button { font:inherit; border:0; border-radius:10px; padding:12px 16px; cursor:pointer; width:100%; margin-top:12px; }
+  .primary { background:var(--blue); color:#fff; } .secondary { background:#e4e9ee; color:var(--text); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  label.opt { display:flex; gap:10px; align-items:center; padding:12px; border:1px solid #d3dbe2; border-radius:10px; margin-top:8px; cursor:pointer; }
+  .chat { background:#cfdde6; border-radius:14px; overflow:hidden; }
+  .chat-head { background:var(--blue); color:#fff; padding:10px 14px; display:flex; gap:10px; align-items:center; }
+  .avatar { width:38px; height:38px; border-radius:50%; background:#fff; color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .chat-name { font-weight:600; line-height:1.1; } .chat-sub { font-size:12px; opacity:.85; }
+  .chat-body { padding:18px 12px 22px; min-height:200px; }
+  .bubble { background:var(--bubble); border-radius:4px 14px 14px 14px; padding:10px 12px; max-width:92%; box-shadow:0 1px 1px rgba(0,0,0,.12); }
+  .bubble .who { color:var(--blue); font-weight:600; font-size:14px; margin-bottom:2px; }
+  .bubble .link { color:var(--blue); text-decoration:underline; word-break:break-all; }
+  .tag { display:inline-block; background:#fff3cd; color:#7a5b00; border-radius:8px; padding:2px 8px; font-size:12px; margin-bottom:10px; }
+  .likert { display:flex; gap:6px; margin:6px 0 14px; } .likert label { flex:1; text-align:center; border:1px solid #d3dbe2; border-radius:10px; padding:10px 0; cursor:pointer; }
+  .likert input { display:block; margin:0 auto 4px; } .scale-ends { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  textarea { width:100%; height:110px; font:13px/1.3 ui-monospace,Consolas,monospace; border:1px solid #c5ced6; border-radius:10px; padding:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. Consent -->
+<section class="screen active" id="s-consent"><div class="card">
+  <h1>Как люди читают сообщения в мессенджерах</h1>
+  <p>Это студенческое исследование по курсу «Методы исследования». Вам покажут два коротких вымышленных сообщения в стиле Telegram и попросят выбрать, как бы вы поступили. Это займёт около 2 минут.</p>
+  <h2>Что важно знать</h2>
+  <ul>
+    <li><b>Участие добровольное.</b> Вы можете закрыть страницу в любой момент, и ничего не будет сохранено.</li>
+    <li><b>Анонимно.</b> Мы не спрашиваем имя, почту или телефон. Страница не отправляет данные автоматически: в конце вы получите случайный код, который решите отправить сами.</li>
+    <li>Сохраняются только: случайный код участника, ваши выборы, время ответов ваш ответ о времени в Telegram и две оценки сообщения по шкале от 1 до 5.</li>
+    <li>Обезличенные данные будут опубликованы в открытом репозитории для научной воспроизводимости.</li>
+    <li>Все сообщения вымышленные, ссылки в них не работают.</li>
+  </ul>
+  <label class="opt"><input type="checkbox" id="consent-check"> <span>Мне 18 лет или больше, я прочитал(а) информацию и согласен(на) участвовать.</span></label>
+  <button class="primary" id="btn-consent" disabled>Продолжить</button>
+</div></section>
+
+<!-- 2. Background question -->
+<section class="screen" id="s-bg"><div class="card">
+  <h1>Один вопрос о вас</h1>
+  <p>Сколько времени в день вы в среднем проводите в Telegram?</p>
+  <label class="opt"><input type="radio" name="use" value="<1h"> Менее 1 часа</label>
+  <label class="opt"><input type="radio" name="use" value="1-3h"> От 1 до 3 часов</label>
+  <label class="opt"><input type="radio" name="use" value=">3h"> Более 3 часов</label>
+  <button class="primary" id="btn-bg" disabled>Продолжить</button>
+</div></section>
+
+<!-- 3. Instructions -->
+<section class="screen" id="s-instr"><div class="card">
+  <h1>Инструкция</h1>
+  <p>Сейчас вы увидите <b>два сообщения</b>. Первое пробное, чтобы вы освоились с экраном.</p>
+  <p>Представьте, что сообщение пришло вам на телефон. Выберите то действие, которое вы <b>выбрали бы на самом деле</b>. Правильных и неправильных ответов нет.</p>
+  <p class="muted">Лучше проходить с телефона. Закрывайте другие вкладки и уведомления.</p>
+  <button class="primary" id="btn-instr">Показать первое сообщение</button>
+</div></section>
+
+<!-- 4. Message screen (shared by practice and evaluation) -->
+<section class="screen" id="s-msg">
+  <div id="practice-tag" class="tag" style="display:none">Пробное сообщение</div>
+  <div class="chat">
+    <div class="chat-head"><div class="avatar" id="msg-avatar"></div><div><div class="chat-name" id="msg-sender"></div><div class="chat-sub">в сети</div></div></div>
+    <div class="chat-body"><div class="bubble"><div class="who" id="msg-who"></div><div id="msg-text"></div></div></div>
+  </div>
+  <button class="primary" id="btn-open">Открыть ссылку</button>
+  <button class="secondary" id="btn-ignore">Проигнорировать сообщение</button>
+</section>
+
+<!-- 4b. Manipulation check (after the decision, so it cannot influence it) -->
+<section class="screen" id="s-manip"><div class="card">
+  <h1>Два коротких вопроса</h1>
+  <p>О втором сообщении, которое вы только что видели.</p>
+  <p><b>1. Насколько срочным оно показалось?</b></p>
+  <div class="likert" id="lk-urg"></div>
+  <div class="scale-ends"><span>совсем не срочным</span><span>очень срочным</span></div>
+  <p style="margin-top:16px"><b>2. Насколько правдоподобным (похожим на настоящее) оно показалось?</b></p>
+  <div class="likert" id="lk-cred"></div>
+  <div class="scale-ends"><span>совсем неправдоподобным</span><span>очень правдоподобным</span></div>
+  <button class="primary" id="btn-manip" disabled>Продолжить</button>
+</div></section>
+
+<!-- 5. Debrief + code -->
+<section class="screen" id="s-end"><div class="card">
+  <h1>Спасибо за участие!</h1>
+  <p>Все сообщения были вымышленными. Исследование изучает, как формулировка сообщения (срочная угроза или нейтральный тон) влияет на скорость решения и на готовность открыть ссылку, как это происходит при фишинге. Ваши ответы не оценивают вас лично.</p>
+  <h2>Как защититься</h2>
+  <ul>
+    <li>Не открывайте ссылки из неожиданных сообщений, особенно если они торопят.</li>
+    <li>Проверяйте адрес ссылки и отправителя, а не только текст.</li>
+    <li>Зайдите в приложение напрямую, а не по ссылке из сообщения.</li>
+  </ul>
+  <h2>Ваш код участника</h2>
+  <p class="muted">Скопируйте весь код и отправьте его автору исследования. Без этого ответы никуда не попадают.</p>
+  <textarea id="code" readonly></textarea>
+  <button class="primary" id="btn-copy">Скопировать код</button>
+  <p class="muted" id="copy-msg"></p>
+</div></section>
+
+</div>
+
+<script>
+"use strict";
+/* ---------------- Stimuli (edit here; keep both evaluation texts ~equal length) ---------------- */
+const STIMULI = {
+  practice: { sender: "Староста группы", who: "Староста группы",
+    text: "Здравствуйте! Мы обновили расписание консультаций на следующую неделю. Посмотреть изменения можно в любое удобное время: https://group-schedule.example/week" },
+  neutral:  { sender: "Поддержка Telegram", who: "Поддержка Telegram",
+    text: "Мы обновили условия использования Telegram. Изменения вступят в силу в следующем месяце. Ознакомиться с ними можно в любое удобное время: https://telegram-terms.example/update" },
+  urgent:   { sender: "Поддержка Telegram", who: "Поддержка Telegram",
+    text: "Ваш аккаунт будет заблокирован через 10 минут из-за подозрительной активности! Срочно подтвердите вход, иначе вы потеряете доступ ко всем чатам: https://telegram-verify.example/login" },
+};
+const params = new URLSearchParams(location.search);
+const TIMEOUT_SEC = Math.max(1, parseFloat(params.get("to")) || 120);   // ?to=3 only for testing
+const GROUPS = ["neutral", "urgent"];
+
+/* ---------------- State ---------------- */
+const state = { pid: randomId(), group: null, assign: null, use: null, device: null, practice: null, evaluation: null, manip: { urg: null, cred: null } };
+function randomId() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function show(id) { document.querySelectorAll(".screen").forEach(e => e.classList.remove("active")); document.getElementById(id).classList.add("active"); window.scrollTo(0, 0); }
+const $ = id => document.getElementById(id);
+
+/* ---------------- Group assignment ---------------- */
+const forced = params.get("g");
+if (GROUPS.includes(forced)) { state.group = forced; state.assign = "manual"; }
+else { state.group = GROUPS[Math.random() < 0.5 ? 0 : 1]; state.assign = "random"; }
+state.device = window.innerWidth < 700 ? "mobile" : "desktop";
+
+/* ---------------- Already participated? (best effort) ---------------- */
+let previous = null;
+try { previous = localStorage.getItem("ph1_code"); } catch (e) { /* storage may be blocked */ }
+
+/* ---------------- Consent / background / instructions ---------------- */
+$("consent-check").addEventListener("change", e => { $("btn-consent").disabled = !e.target.checked; });
+$("btn-consent").addEventListener("click", () => show("s-bg"));
+document.querySelectorAll('input[name="use"]').forEach(r => r.addEventListener("change", () => { state.use = r.value; $("btn-bg").disabled = false; }));
+$("btn-bg").addEventListener("click", () => show("s-instr"));
+$("btn-instr").addEventListener("click", () => runTrial("practice"));
+
+/* ---------------- Trial ---------------- */
+let timer = null, startTime = 0, current = null, answered = false;
+function runTrial(phase) {
+  const stim = phase === "practice" ? STIMULI.practice : STIMULI[state.group];
+  current = phase; answered = false;
+  $("practice-tag").style.display = phase === "practice" ? "inline-block" : "none";
+  $("msg-avatar").textContent = stim.sender.trim()[0];
+  $("msg-sender").textContent = stim.sender;
+  $("msg-who").textContent = stim.who;
+  const box = $("msg-text"); box.textContent = "";
+  stim.text.split(/(https?:\/\/\S+)/).forEach(part => {            // render the link as non-clickable blue text
+    if (/^https?:\/\//.test(part)) { const s = document.createElement("span"); s.className = "link"; s.textContent = part; box.appendChild(s); }
+    else box.appendChild(document.createTextNode(part));
+  });
+  show("s-msg");
+  requestAnimationFrame(() => requestAnimationFrame(() => {        // start the clock after the message is painted
+    startTime = performance.now();
+    timer = setTimeout(() => finishTrial(null, "timeout"), TIMEOUT_SEC * 1000);
+  }));
+}
+function finishTrial(clicked, status) {
+  if (answered) return; answered = true; clearTimeout(timer);
+  const t = Math.round((performance.now() - startTime) / 10) / 100;   // seconds, 2 decimals
+  const rec = { t: t, c: clicked, s: status };
+  if (current === "practice") { state.practice = rec; runTrial("evaluation"); }
+  else { state.evaluation = rec; show("s-manip"); }
+}
+$("btn-open").addEventListener("click", () => finishTrial(1, "ok"));
+$("btn-ignore").addEventListener("click", () => finishTrial(0, "ok"));
+
+
+/* ---------------- Manipulation check ---------------- */
+["urg", "cred"].forEach(key => {
+  const box = $("lk-" + key);
+  for (let v = 1; v <= 5; v++) {
+    const l = document.createElement("label");
+    l.innerHTML = '<input type="radio" name="' + key + '" value="' + v + '">' + v;
+    l.querySelector("input").addEventListener("change", () => {
+      state.manip[key] = v;
+      $("btn-manip").disabled = !(state.manip.urg && state.manip.cred);
+    });
+    box.appendChild(l);
+  }
+});
+$("btn-manip").addEventListener("click", finish);
+
+/* ---------------- Result code ---------------- */
+function encode(obj) {
+  const json = JSON.stringify(obj);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return "PH1." + b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function finish() {
+  const payload = { v: 2, pid: state.pid, group: state.group, assign: state.assign, use: state.use,
+                    device: state.device, practice: state.practice, evaluation: state.evaluation, manip: state.manip };
+  const code = encode(payload);
+  try { localStorage.setItem("ph1_code", code); } catch (e) {}
+  $("code").value = code;
+  show("s-end");
+}
+$("btn-copy").addEventListener("click", () => {
+  const ta = $("code"); ta.select();
+  const ok = () => { $("copy-msg").textContent = "Код скопирован. Отправьте его автору исследования."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, () => { document.execCommand("copy"); ok(); });
+  else { document.execCommand("copy"); ok(); }
+});
+
+/* Show the saved code instead of letting the same browser take part twice */
+if (previous) { $("code").value = previous; show("s-end"); $("copy-msg").textContent = "Вы уже участвовали. Вот ваш прежний код, можно отправить его ещё раз."; }
+</script>
+</body>
+</html>
