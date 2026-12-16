@@ -1,3 +1,5 @@
+> **Amendment (December 2026).** This card is the original Task 3 plan. In the real pilot the trait-anxiety covariate was **not collected** (data minimization), a manipulation check (perceived urgency and credibility) and a self-reported Telegram-use question were added, and the analysis was extended (Hodges-Lehmann shift, Cliff's delta, Newcombe CI, exclusion table, sensitivity analysis, Monte Carlo validation). See `docs/pilot_protocol.md` and the paper in `paper/`.
+
 # Methodology Passport Card (revised for Task 3)
 
 ## 1. Project Information
