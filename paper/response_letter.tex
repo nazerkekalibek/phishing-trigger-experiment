@@ -1,0 +1,61 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{enumitem,microtype,url}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=1pt}
+\newcommand{\rc}[2]{\vspace{4pt}\noindent\textbf{#1}\ \emph{#2}\par}
+\newcommand{\ans}[2]{\noindent\hangindent=1em\textbf{Response.} #1\ \textit{Where:} #2\par}
+\begin{document}
+{\large\bfseries Response Letter --- Manuscript P808\par}
+{\bfseries Urgency Cues and Phishing Click Intention in Telegram-Style Messages: A Pilot Experiment with an Open, Reproducible Pipeline}\\
+Nazerke Kalibek, Narxoz University\par
+\vspace{4pt}
+Both reviewers recommended Major Revision. I thank them for careful reports. The reviewers correctly noted that the first version relied on one simulated dataset. The main change is that the study now uses \textbf{real pilot data} (63 volunteers assigned, 52 analysed). Simulation is kept only to validate the statistical procedures (Monte Carlo). Because the real data do not support either hypothesis, the abstract, discussion and conclusion were rewritten accordingly. The title was changed, the stimuli and definitions are given in full, and the sample-size plan is added. \textbf{Items not done} are marked ``Not done'' or ``Partly'' below, with reasons. Section numbers refer to the revised manuscript.
+
+\section*{Reviewer 1}
+\rc{M1.}{Generator not specified; low $p$ cannot establish an effect; test null and known effects.}
+\ans{Agreed. The main results no longer come from simulated data. For the methods check, Sec.~II-F reports the generator (lognormal times, medians 15 s vs.\ 10 s; click probability 0.20, odds ratio 2.5), a fixed seed and 2,000 Monte Carlo replications per cell under a null and an encoded effect: type-I error, power and CI coverage are reported. The code is in the repository (\texttt{simulate\_data.py}, \texttt{validate\_pipeline.py}).}{Sec.~II-F, Table~II; repository.}
+\rc{M2.}{Stimuli not shown; matching and manipulation check needed.}
+\ans{Both evaluation messages and the practice message are given verbatim (English translations; Russian originals in the repository) with character counts; both evaluation texts have 21 words and differ in length by 4\%. A manipulation check (perceived urgency and credibility, 1--5) was added to the instrument, and its result is reported: the urgent message was not rated more urgent and was rated less credible. \emph{Partly:} screenshots are not included as figures; the live page is in the repository (\texttt{docs/index.html}).}{Sec.~II-B, Table~I; Sec.~III-C.}
+\rc{M3.}{Exclusions by reason and group; sensitivity analysis.}
+\ans{Added a participant-flow table by group and reason and a sensitivity table for four exclusion windows (1--120, 0.5--180, 2--90, 1--60 s). The flow shows that all 11 exclusions were for $T<1$ s and were unequal (29.4\% neutral vs.\ 3.4\% urgent), which is reported as a guardrail breach and a threat to validity.}{Table~VI; Table~VI; Sec.~III-A; Sec.~IV.}
+\rc{M4.}{Mann--Whitney vs.\ median difference; CI scheme not described.}
+\ans{The rank-based hypothesis is now stated separately from the median contrast. I report the Hodges--Lehmann shift with its percentile-bootstrap CI (resampling each group, 5,000 resamples, seed 42), Cliff's $\delta$, group medians with bootstrap CIs and the difference in medians. \emph{Partly:} a direct test of the median or a quantile regression was not run; both the shift and the median difference are reported instead.}{Sec.~II-E; Table~V.}
+\rc{M5.}{Construct validity: intention versus actual click.}
+\ans{The paper keeps the claim at ``click intention'' (title, abstract, limitations). A safe, instrumented mock link that measures actual selection separately from intention is described as the next step. \emph{Not done} in this study, because there was no time to build and test it.}{Title; Sec.~IV (Limitations, Future work).}
+\rc{m1--m3.}{Sample sizes and medians in the figure; ``simulated participants'' wording; test names and $\alpha^*$ in the table note.}
+\ans{(m1) The figure now labels $n$ for each group; median values are in Table~V rather than printed in the panel. (m2) Data are now real, and the simulation is labelled as such only in the Monte Carlo subsection. (m3) Table~V names the tests; $\alpha^*=0.025$ and the correction are stated in Sec.~II-E.}{Fig.~2; Table~V; Sec.~II-E.}
+
+\section*{Reviewer 2}
+\rc{M1.}{Generator parameters; parameter recovery; Monte Carlo under $H_0$ and the alternative.}
+\ans{Done as in Reviewer~1, M1. Recovery of true values is assessed through the coverage of the Newcombe and Hodges--Lehmann intervals (0.94--0.96); empirical type-I error was 0.025--0.026 for the time test and about 0.013 for the (conservative) Fisher test. Power under the encoded effect is 0.88 (time) and 0.25 (clicks) at 30 per group. \emph{Partly:} a separate table of bias for each estimate is not in the paper.}{Sec.~II-F, Table~II; repository \texttt{reports/validation\_summary.md}.}
+\rc{M2.}{No power analysis.}
+\ans{Added a sample-size plan for both outcomes: for a baseline of 33\%, about 370, 168, 96 and 43 per group for click differences of 10, 15, 20 and 30 pp, and about 183, 66 and 26 per group for standardized time differences of 0.3, 0.5 and 0.8 (one-sided $\alpha^*=0.025$, 80\% power). The pilot itself had 80\% power only for about 40 pp. A within-subject design is named as an option. \emph{Partly:} I present a grid and did not justify a single smallest effect of interest from prior effect sizes.}{Sec.~IV (Sample-size plan).}
+\rc{M3.}{Effect sizes; mixed estimands; CI method.}
+\ans{Added the Hodges--Lehmann shift with CI, Cliff's $\delta$, the risk difference with the named Newcombe CI, the risk ratio and the odds ratio. The text states that the CIs are two-sided percentile/score intervals that are descriptive and not tied to the one-sided $\alpha^*$.}{Sec.~II-E; Table~V.}
+\rc{M4.}{Composite manipulation; stimuli not shown; manipulation check only future work.}
+\ans{The cue is now described as composite (threat + deadline) in the research question, abstract and limitations, and the title no longer refers to urgency alone as the active ingredient. Stimuli are shown (Table~I) and the manipulation check is part of the protocol and reported. \emph{Not done:} the $2\times2$ factorial design (threat $\times$ deadline); it needs a larger sample and is listed as future work.}{Sec.~I; Sec.~II-B; Sec.~III-C; Sec.~IV.}
+\rc{M5.}{Title overstates; decision time not defined.}
+\ans{The title now reads ``Urgency Cues and Phishing Click Intention in Telegram-Style Messages: A Pilot Experiment with an Open, Reproducible Pipeline''. Decision time is defined (onset two animation frames after painting; response is a tap on either button; both responses timed identically; client clock \texttt{performance.now()}; 0.01 s resolution; 120 s timeout) and reported also by response type (click vs.\ no click).}{Title; Sec.~II-C; Sec.~III-B.}
+\rc{M6.}{Reproducibility and randomization.}
+\ans{The repository link, the list of scripts, the raw-log schema, pinned dependency versions and the seed are given. Randomization is described: simple randomization with a fair coin per participant, no blocking; this explains the unequal groups (34 vs.\ 29). A participant-flow table (assigned, excluded by rule, analysed) is included. The earlier 60/60 allocation question no longer applies. The link is public, not anonymized.}{Sec.~II-D; Sec.~II-H; Table~VI.}
+\rc{M7.}{STRIDE underdeveloped.}
+\ans{Table~III now has a mitigation column, cites a STRIDE source, and covers only the research pipeline (the loose ``phishing scenario'' mappings were removed). STRIDE is presented as supporting material, not as a main result.}{Sec.~II-G; Table~III.}
+\rc{M8.}{Ethics and data protection.}
+\ans{Added consent, debriefing, right to stop, data minimization and de-identified release. The trait-anxiety scale was not used in this study, so no sensitive psychological data were collected. \emph{Not done:} formal ethics-board approval was not obtained; this is stated as a limitation and a requirement for any extension.}{Sec.~II-G; Sec.~IV.}
+\rc{Minor.}{}
+\begin{itemize}
+\item \textbf{m1} Hypotheses are referred to as H1a/H1b throughout; the ``RQ1/RQ2'' wording was removed.
+\item \textbf{m2} Row renamed ``Q1--Q3''. \textbf{m3} The 99th percentile is no longer discussed; the 95th percentile is reported (Table~V).
+\item \textbf{m4} ``Practice'' is used throughout (including the new pipeline diagram, Fig.~1).
+\item \textbf{m5} Fig.~2 shows individual points, medians, and click rates with 95\% CIs; the y-axis starts at zero. The bootstrap CIs of the medians are in Table~V, not in the figure.
+\item \textbf{m6, m7} The anxiety figure and scale were removed because anxiety was not measured, so no citation is needed.
+\item \textbf{m8} The abstract now says ``similar length (21 words each)'' and Sec.~II-B gives the 4\% difference.
+\item \textbf{m9} \emph{Partly:} no literature review of smishing and messaging-app studies was added. I softened the claim and state that no systematic review was done.
+\item \textbf{m10} \emph{Partly:} the 1--120 s window is justified as accidental tap vs.\ inattention and tested by sensitivity analysis, but without a citation.
+\item \textbf{m11} Holm's procedure is cited; both tests are non-significant, so decisions are identical.
+\item \textbf{m12} Negative numbers are typeset in math mode. \textbf{m13} Capitals are protected in the BibTeX titles of refs.\ [4] and [13].
+\end{itemize}
+\end{document}
