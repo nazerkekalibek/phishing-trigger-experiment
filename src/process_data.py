@@ -12,6 +12,8 @@ import pandas as pd
 import yaml
 from scipy import stats
 
+from analysis_extra import extended_analysis, exclusions_by_reason, sensitivity
+
 
 # --------------------------------------------------------------------------- #
 # Loading and filtering
@@ -144,12 +146,12 @@ def run_tests(df: pd.DataFrame, cfg: dict, rng: np.random.Generator) -> dict:
 # --------------------------------------------------------------------------- #
 # Aggregation table and pipeline
 # --------------------------------------------------------------------------- #
-def anxiety_strata(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Add tercile labels of trait anxiety (used for the interaction figure)."""
+def add_strata(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Add an ordered categorical column `stratum` (e.g. self-reported daily Telegram use)
+    used for the interaction figure. Order and labels come from the config."""
     d, a = cfg["data"], cfg["analysis"]
     out = df.copy()
-    out["anxiety_stratum"] = pd.qcut(out[d["anxiety_column"]], a["anxiety_strata"],
-                                     labels=["Low", "Medium", "High"][: a["anxiety_strata"]])
+    out["stratum"] = pd.Categorical(out[d["stratum_column"]], categories=a["strata_order"], ordered=True)
     return out
 
 
@@ -181,7 +183,13 @@ def run_pipeline(cfg: dict) -> dict:
     raw = load_raw(cfg)
     evaluation, n_warm = drop_warmup(raw, cfg)
     clean, guard = apply_guardrails(evaluation, cfg)
-    clean = anxiety_strata(clean, cfg)
+    for grp in (cfg["data"]["control_group"], cfg["data"]["treatment_group"]):
+        n_grp = int((clean[cfg["data"]["group_column"]] == grp).sum())
+        if n_grp < 2:
+            raise ValueError(
+                f"Group '{grp}' has only {n_grp} valid evaluation row(s) after the guardrails (need at least 2). "
+                "Check the raw file and the guardrail thresholds in the config.")
+    clean = add_strata(clean, cfg)
 
     summary = build_summary(clean, cfg, rng)
     tests = run_tests(clean, cfg, rng)
@@ -199,4 +207,13 @@ def run_pipeline(cfg: dict) -> dict:
         "data_source": sorted(raw["source"].unique().tolist()) if "source" in raw else ["unknown"],
     }
     (out / "tests_summary.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+
+    # --- extended analysis added after peer review (separate generator: existing numbers are unchanged) ---
+    ext_rng = np.random.default_rng(cfg["experiment"]["random_seed"] + 1)
+    ext = extended_analysis(evaluation, clean, tests, cfg, ext_rng)
+    to_py = lambda o: o.item() if hasattr(o, "item") else str(o)
+    (out / "extended_results.json").write_text(json.dumps(ext, indent=2, default=to_py), encoding="utf-8")
+    exclusions_by_reason(evaluation, cfg).to_csv(out / "exclusions_by_reason.csv", index=False)
+    sensitivity(evaluation, cfg).to_csv(out / "sensitivity.csv", index=False)
+    result["extended"] = ext
     return result

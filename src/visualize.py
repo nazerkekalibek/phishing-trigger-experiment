@@ -43,18 +43,21 @@ def save(fig, name: str, cfg: dict) -> list[Path]:
     return paths
 
 
-def fig1_click_rate_vs_anxiety(clean: pd.DataFrame, cfg: dict):
-    """Click rate (%) per anxiety tercile and group, with bootstrap 95% CI bands."""
+def fig1_click_rate_by_stratum(clean: pd.DataFrame, cfg: dict):
+    """Click rate (%) per stratum (self-reported Telegram use) and group, with bootstrap 95% CI bands."""
     d, a = cfg["data"], cfg["analysis"]
     rng = np.random.default_rng(cfg["experiment"]["random_seed"])
-    strata = list(clean["anxiety_stratum"].cat.categories)
+    strata = list(clean["stratum"].cat.categories)
     fig, ax = plt.subplots(figsize=(6.2, 4.2))
 
     for grp in (d["control_group"], d["treatment_group"]):
         st = STYLE[grp]
         rates, los, his = [], [], []
         for s in strata:
-            x = clean[(clean[d["group_column"]] == grp) & (clean["anxiety_stratum"] == s)][d["click_column"]].astype(float)
+            x = clean[(clean[d["group_column"]] == grp) & (clean["stratum"] == s)][d["click_column"]].astype(float)
+            if len(x) == 0:                      # empty cell: nothing to plot
+                rates.append(np.nan); los.append(np.nan); his.append(np.nan)
+                continue
             lo, hi = bootstrap_ci(x, np.mean, a["bootstrap_n"], a["ci_level"], rng)
             rates.append(x.mean() * 100); los.append(lo * 100); his.append(hi * 100)
         xs = np.arange(len(strata)) + (-0.04 if grp == d["control_group"] else 0.04)  # dodge: avoid overlapping bars
@@ -63,17 +66,14 @@ def fig1_click_rate_vs_anxiety(clean: pd.DataFrame, cfg: dict):
                     color=st["color"], marker=st["marker"], linestyle=st["ls"], capsize=3,
                     markersize=6, linewidth=1.8, label=st["label"])
 
-    # tick labels show the actual score range of each tercile
-    ticks = []
-    for s in strata:
-        v = clean.loc[clean["anxiety_stratum"] == s, d["anxiety_column"]]
-        ticks.append(f"{s}\n({v.min():.0f}\u2013{v.max():.0f})")
+    # tick labels show the stratum and the number of valid participants in it
+    ticks = [f"{s}\n(n={int((clean['stratum'] == s).sum())})" for s in strata]
     ax.set_xticks(np.arange(len(strata)), ticks)
-    ax.set_xlabel("Trait anxiety tercile (Spielberger\u2013Hanin score, points)")
+    ax.set_xlabel(a["strata_label"])
     ax.set_ylabel("Click rate (% of participants)")
     ax.set_ylim(0, 100)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
-    ax.set_title("Link-click rate by anxiety level\n(markers: means; bands and bars: bootstrap 95% CI)")
+    ax.set_title("Link-click intention by daily Telegram use\n(markers: means; bands and bars: bootstrap 95% CI)")
     ax.legend(frameon=False, loc="upper left")
     ax.grid(axis="y", alpha=0.25)
     fig.tight_layout()
@@ -117,10 +117,9 @@ def fig2_distribution_boxplot(clean: pd.DataFrame, cfg: dict):
 
 def run_all(cfg: dict) -> list[Path]:
     clean = pd.read_csv(Path(cfg["data"]["processed_dir"]) / "clean_trials.csv")
-    labels = ["Low", "Medium", "High"][: cfg["analysis"]["anxiety_strata"]]
-    clean["anxiety_stratum"] = pd.Categorical(clean["anxiety_stratum"], categories=labels, ordered=True)
+    clean["stratum"] = pd.Categorical(clean["stratum"], categories=cfg["analysis"]["strata_order"], ordered=True)
     paths = []
-    for name, fn in (("fig1_clickrate_vs_anxiety", fig1_click_rate_vs_anxiety),
+    for name, fn in (("fig1_clickrate_by_telegram_use", fig1_click_rate_by_stratum),
                      ("fig2_distribution_boxplot", fig2_distribution_boxplot)):
         fig = fn(clean, cfg)
         paths += save(fig, name, cfg)
