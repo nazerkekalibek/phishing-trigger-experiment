@@ -1,0 +1,3 @@
+group,assigned,status_not_ok,missing_value,time_below_min,time_above_max,analysed,excluded
+neutral,34,0,0,10,0,24,10
+urgent,29,0,0,1,0,28,1
