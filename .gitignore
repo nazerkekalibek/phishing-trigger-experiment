@@ -17,6 +17,7 @@ __pycache__/
 # Large raw dumps: only the small sample test_run.jsonl is tracked
 data/raw/*
 !data/raw/test_run.jsonl
+!data/raw/pilot_run.jsonl
 data/private/
 
 # Real participant data must never be committed (privacy)
@@ -40,3 +41,9 @@ data/private/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local collection files and pipeline-test outputs
+codes*.txt
+codes*.csv
+data/sample/processed/
+data/sample/figures/
